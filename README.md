@@ -104,14 +104,10 @@ implementacao/
 │   │   ├── structural_checks.py   # Verificações 1 a 7 e 9
 │   │   └── schema_matcher.py      # Verificação 8 (fuzzy matching de atributos)
 │   ├── rag/                       # Recuperação Aumentada por Geração (RAG)
-│   │   ├── local_retriever.py     # RAG local léxico (500 chars / 50 overlap, top-k=4)
-│   │   ├── retriever_chain.py     # Construção da cadeia de prompts e contexto recuperado
-│   │   ├── indexer.py             # Indexação vetorial para embeddings OpenAI
-│   │   └── vector_store.py        # Integrações com FAISS e Pinecone
+│   │   └── local_retriever.py     # RAG local léxico em memória (500 chars / 50 overlap, top-k=4)
 │   ├── llm/                       # Módulos de inferência semântica (Regra 10)
 │   │   ├── gemini_analyzer.py     # Integração com Google Gemini 3.5 Flash Lite
-│   │   ├── local_semantic_analyzer.py # Analisador offline baseado em regras de layout
-│   │   └── inconsistency_analyzer.py  # Integração com modelos OpenAI
+│   │   └── local_semantic_analyzer.py # Analisador offline baseado em regras de layout
 │   ├── anonymization/             # Proteção de dados (LGPD)
 │   │   └── anonymizer.py          # Anonimização de CPF, CNPJ, e-mail e nomes antes de APIs
 │   ├── reporting/                 # Consolidação e exportação de resultados

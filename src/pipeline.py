@@ -14,12 +14,9 @@ from src.ingestion.doc_loader import load_documents
 from src.ingestion.file_loader import load_file
 from src.ingestion.smart_pipe_loader import apply_layout_column_names, load_smart_pipe_file
 from src.llm.gemini_analyzer import GeminiSemanticAnalyzer
-from src.llm.inconsistency_analyzer import SemanticInconsistencyAnalyzer
 from src.llm.local_semantic_analyzer import LocalSemanticAnalyzer
 from src.models import Inconsistency, PipelineResult
-from src.rag.indexer import KnowledgeIndexer
 from src.rag.local_retriever import LocalKnowledgeBase, LocalRetriever
-from src.rag.retriever_chain import RetrieverChain
 from src.reporting.report_builder import export_report
 from src.reporting.spinner import StatusSpinner
 from src.validation.schema_matcher import match_columns_to_schema
@@ -146,8 +143,6 @@ class MigrationPipeline:
         self.expected_schema = expected_schema
         self.schema_config = schema_config or {}
         self.use_semantic = use_llm and not config.OFFLINE_MODE
-        self._indexer: KnowledgeIndexer | None = None
-        self._retriever: RetrieverChain | None = None
         self._local_kb: LocalKnowledgeBase | None = None
         self._local_retriever: LocalRetriever | None = None
         self._semantic_mode = "nenhum"
@@ -173,13 +168,6 @@ class MigrationPipeline:
             count = self._local_kb.index_documents(docs)
             self._local_retriever = LocalRetriever(self._local_kb)
             self._semantic_mode = backend
-            return count
-
-        if backend == "openai":
-            self._indexer = KnowledgeIndexer()
-            count = self._indexer.index_documents(docs)
-            self._retriever = RetrieverChain(self._indexer.get_vector_store())
-            self._semantic_mode = "openai"
             return count
 
         return 0
@@ -308,16 +296,6 @@ class MigrationPipeline:
                     semantic = analyzer.analyze(df, file_name, file_schema)
                 all_issues.extend(semantic)
             metadata["modo_semantico"] = "local"
-        elif active_backend == "openai" and self._retriever:
-            analyzer = SemanticInconsistencyAnalyzer(self._retriever)
-            for file_name, (df, _) in loaded.items():
-                try:
-                    with StatusSpinner(f"Analisando regras de negócio via OpenAI ({file_name})..."):
-                        semantic = analyzer.analyze(df, file_name, self.expected_schema)
-                    all_issues.extend(semantic)
-                except Exception as exc:
-                    logger.warning("Análise semântica OpenAI falhou para %s: %s", file_name, exc)
-            metadata["modo_semantico"] = "openai"
         timings["consultar_llm"] = time.perf_counter() - t_llm
 
         # Metadados de auditoria e execução

@@ -12,7 +12,6 @@ import config
 from src.anonymization.anonymizer import anonymize_for_llm
 from src.models import Inconsistency, Severity
 from src.rag.local_retriever import LocalRetriever
-from src.rag.retriever_chain import RetrieverChain
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +31,7 @@ GEMINI_SYSTEM_INSTRUCTION = (
 class GeminiSemanticAnalyzer:
     """Analisa inconsistências semânticas usando a API Google Gemini (motor do Antigravity)."""
 
-    def __init__(self, retriever: RetrieverChain | LocalRetriever | None = None) -> None:
+    def __init__(self, retriever: LocalRetriever | None = None) -> None:
         """
         Inicializa o analisador semântico Gemini conectando o mecanismo RAG para busca de requisitos.
         """
