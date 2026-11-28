@@ -1,0 +1,24 @@
+# Ambiente e cache Python
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Credenciais e chaves de API (NUNCA versionar)
+.env
+
+# Dados reais de clientes e documentação proprietária da empresa (LGPD / Confidencialidade)
+data/
+output/
+
+# Documentação interna, artigo, apresentações e rascunhos
+documentacao/
+*.pdf
+*.docx
+*.zip
+
+# Scripts auxiliares não pertencentes ao código da ferramenta (compilação local, rascunhos e figuras)
+scripts/compilar_base_pessoas_reais.py
+scripts/generate_*.py
+scripts/gerar_*.py
